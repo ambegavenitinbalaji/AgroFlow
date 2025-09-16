@@ -1,0 +1,24 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../bloc/crop_bloc.dart';
+import '../widgets/crop_form.dart';
+
+class AddCropPage extends StatelessWidget {
+  const AddCropPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Add Crop")),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: CropForm(
+          onSubmit: (crop) {
+            context.read<CropBloc>().add(AddCropEvent(crop));
+            Navigator.of(context).pop(); // go back to CropPage
+          },
+        ),
+      ),
+    );
+  }
+}
