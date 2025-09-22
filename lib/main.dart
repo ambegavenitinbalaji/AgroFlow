@@ -6,6 +6,9 @@ import 'package:smart_farm_mgmt/widgets/splash_screen.dart';
 
 import 'features/crop/bloc/crop_bloc.dart';
 import 'features/crop/data/repository/crop_repository.dart';
+import 'features/expenses/bloc/expense_bloc.dart';
+import 'features/expenses/bloc/expense_event.dart';
+import 'features/expenses/data/repository/expense_repository.dart';
 import 'features/task/bloc/task_bloc.dart';
 import 'features/task/data/repository/task_repository.dart';
 import 'repositories/farm_repository.dart';
@@ -33,20 +36,27 @@ class MyApp extends StatelessWidget {
             RepositoryProvider(create: (_) => TaskRepository()),
             RepositoryProvider(create: (_) => AuthRepository()),
             RepositoryProvider(create: (_) => CropRepository()),
+            RepositoryProvider(create: (_) => ExpenseRepository())
           ],
           child: MultiBlocProvider(
             providers: [
               BlocProvider(
-                create: (context) => TaskBloc(context.read<TaskRepository>())
-                  ..add(LoadTasks()),
+                create: (context) =>
+                    TaskBloc(context.read<TaskRepository>())..add(LoadTasks()),
               ),
               BlocProvider(
-                create: (context) => AuthBloc(context.read<AuthRepository>())
-                  ..add(CheckAuthEvent()),
+                create: (context) =>
+                    AuthBloc(context.read<AuthRepository>())
+                      ..add(CheckAuthEvent()),
               ),
               BlocProvider(
-                create: (context) => CropBloc(context.read<CropRepository>())
-                  ..add(LoadCrops()),
+                create: (context) =>
+                    CropBloc(context.read<CropRepository>())..add(LoadCrops()),
+              ),
+              BlocProvider(
+                create: (context) => ExpenseBloc(
+                  RepositoryProvider.of<ExpenseRepository>(context),
+                )..add(LoadExpenses()),
               ),
             ],
             child: MaterialApp(

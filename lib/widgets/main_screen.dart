@@ -6,6 +6,9 @@ import 'package:smart_farm_mgmt/features/dashboard/presentation/pages/dashboard_
 import '../features/crop/bloc/crop_bloc.dart';
 import '../features/crop/data/repository/crop_repository.dart';
 import '../features/crop/presentation/pages/crop_page.dart';
+import '../features/expenses/bloc/expense_bloc.dart';
+import '../features/expenses/bloc/expense_event.dart';
+import '../features/expenses/data/repository/expense_repository.dart';
 import '../features/task/presentation/pages/task_page.dart';
 import '../utils/token_helper.dart';
 import 'bottom_nav_bar.dart';
@@ -71,7 +74,12 @@ class _MainScreenState extends State<MainScreen> {
       ),
       _farmId != null ? CropPage() : const Center(child: Text("No farm found")),
       TaskPage(),
-      ExpensesScreen(),
+      BlocProvider(
+        create: (_) =>
+        ExpenseBloc(RepositoryProvider.of<ExpenseRepository>(context))
+          ..add(LoadExpenses()),
+        child: ExpensesScreen(),
+      ),
       WeatherPage(),
     ];
 

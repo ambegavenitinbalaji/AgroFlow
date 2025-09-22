@@ -6,6 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../features/auth/bloc/auth_bloc.dart';
 import '../../../../../features/auth/presentation/pages/login_page.dart';
 import '../../../../../features/crop/bloc/crop_bloc.dart';
+import '../../../expenses/bloc/expense_bloc.dart';
+import '../../../expenses/bloc/expense_state.dart';
 import '../widgets/custom_calendar.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -41,6 +43,7 @@ class DashboardScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Overview title
             Padding(
               padding: EdgeInsets.symmetric(vertical: 8.h),
               child: Text(
@@ -98,11 +101,41 @@ class DashboardScreen extends StatelessWidget {
                   svgAsset: "assets/icons/tasks.svg",
                   color: Colors.blue,
                 ),
-                DashboardCard(
-                  title: "Total Expense",
-                  value: "\$1,200",
-                  svgAsset: "assets/icons/expense.svg",
-                  color: Colors.orange,
+                BlocBuilder<ExpenseBloc, ExpenseState>(
+                  builder: (context, state) {
+                    if (state is ExpenseLoading) {
+                      return DashboardCard(
+                        title: "Total Expense",
+                        value: "...",
+                        svgAsset: "assets/icons/expense.svg",
+                        color: Colors.orange,
+                      );
+                    } else if (state is ExpenseLoaded) {
+                      final totalExpense = state.expenses.fold<double>(
+                        0.0,
+                            (sum, expense) => sum + expense.amount,
+                      );
+                      return DashboardCard(
+                        title: "Total Expense",
+                        value: "₹${totalExpense.toStringAsFixed(0)}",
+                        svgAsset: "assets/icons/expense.svg",
+                        color: Colors.orange,
+                      );
+                    } else if (state is ExpenseError) {
+                      return DashboardCard(
+                        title: "Total Expense",
+                        value: "Error",
+                        svgAsset: "assets/icons/expense.svg",
+                        color: Colors.red,
+                      );
+                    }
+                    return DashboardCard(
+                      title: "Total Expense",
+                      value: "₹0",
+                      svgAsset: "assets/icons/expense.svg",
+                      color: Colors.orange,
+                    );
+                  },
                 ),
                 DashboardCard(
                   title: "Weather",
@@ -129,6 +162,49 @@ class DashboardScreen extends StatelessWidget {
 
             // Month Calendar Widget
             MonthCalendarWidget(),
+
+            SizedBox(height: 16.h),
+
+            // Quick Actions
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.w),
+              child: Text(
+                "Quick Actions",
+                style: TextStyle(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            SizedBox(height: 12.h),
+
+            Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _QuickActionButton(
+                  label: "Add Task",
+                  icon: Icons.task_alt,
+                  onPressed: () {
+                    // Navigate to Add Task Screen
+                  },
+                ),
+                _QuickActionButton(
+                  label: "Add Crops",
+                  icon: Icons.agriculture,
+                  onPressed: () {
+                    // Navigate to Add Crops Screen
+                  },
+                ),
+                _QuickActionButton(
+                  label: "Add Expense",
+                  icon: Icons.attach_money,
+                  onPressed: () {
+                    // Navigate to Add Expense Screen
+                  },
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -194,6 +270,48 @@ class DashboardCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// Quick Action Button Widget
+class _QuickActionButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  const _QuickActionButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.h),
+      child: SizedBox(
+        width: double.infinity, // full width inside margin
+        child: ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.green,
+            foregroundColor: Colors.white,
+            padding: EdgeInsets.symmetric(vertical: 14.h),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+          ),
+          icon: Icon(icon, size: 22.sp),
+          label: Text(
+            label,
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          onPressed: onPressed,
         ),
       ),
     );

@@ -14,7 +14,11 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Login")),
+      appBar: AppBar(
+          title: const Text("Login"),
+        centerTitle: true,
+        backgroundColor: Colors.white,
+      ),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthSuccess) {
@@ -23,6 +27,8 @@ class LoginPage extends StatelessWidget {
             );
             Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DashboardScreen()));
           } else if (state is AuthFailure) {
+            debugPrint("❌ Login failed: ${state.message}");
+
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.message)),
             );

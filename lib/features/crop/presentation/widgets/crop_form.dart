@@ -130,6 +130,7 @@ class _CropFormState extends State<CropForm> {
   Widget build(BuildContext context) {
     return Center(
       child: Card(
+        color: Colors.white,
         elevation: 8,
         margin: const EdgeInsets.all(16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

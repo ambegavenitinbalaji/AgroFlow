@@ -9,7 +9,11 @@ class AddCropPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Add Crop")),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+          title: const Text("Add Crop"),
+        centerTitle: true,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: CropForm(

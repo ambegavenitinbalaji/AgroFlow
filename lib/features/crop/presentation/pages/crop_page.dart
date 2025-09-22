@@ -15,7 +15,9 @@ class CropPage extends StatelessWidget {
       create: (_) => CropBloc(CropRepository())..add(LoadCrops()),
       child: Scaffold(
         appBar: AppBar(
+          centerTitle: true,
           title: const Text("Crops"),
+          backgroundColor: Colors.white,
           actions: [
             IconButton(
               icon: const Icon(Icons.add),

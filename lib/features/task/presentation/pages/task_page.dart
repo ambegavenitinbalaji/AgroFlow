@@ -11,6 +11,8 @@ class TaskPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Tasks"),
+        centerTitle: true,
+        backgroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.add),

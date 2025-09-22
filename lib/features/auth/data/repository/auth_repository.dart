@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../model/user_model.dart';
 
 class AuthRepository {
-  final String baseUrl = "http://192.168.1.2:5001/api/auth";
+  final String baseUrl = "http://10.0.2.2:5001/api/auth";
 
   Future<User> signup(String name, String email, String password, String mobile) async {
     final response = await http.post(
@@ -31,12 +31,20 @@ class AuthRepository {
       body: jsonEncode({"email": email, "password": password}),
     );
 
+    Future<void> _saveUser(User user) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString("id", user.id);
+      await prefs.setString("name", user.name);
+      await prefs.setString("email", user.email);
+      await prefs.setString("token", user.token);
+    }
+
     if (response.statusCode == 200) {
       final user = User.fromJson(jsonDecode(response.body));
       await _saveUser(user);
       return user;
     } else {
-      throw Exception("Failed to login");
+      throw Exception("Failed to login: ${response.body}");
     }
   }
 
@@ -44,21 +52,11 @@ class AuthRepository {
   Future<void> _saveUser(User user) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString("user", jsonEncode({
-      "_id": user.id,
+      "id": user.id,
       "name": user.name,
       "email": user.email,
       "token": user.token,
     }));
-  }
-
-  // Get stored user (for auto login)
-  Future<User?> getStoredUser() async {
-    final prefs = await SharedPreferences.getInstance();
-    final data = prefs.getString("user");
-    if (data != null) {
-      return User.fromJson(jsonDecode(data));
-    }
-    return null;
   }
 
   // Logout (clear storage)
