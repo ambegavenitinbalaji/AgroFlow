@@ -5,7 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../model/expense_model.dart';
 
 class ExpenseRepository {
-  final String baseUrl = "http://10.0.2.2:5001/api/expenses"; // change for prod
+  final String baseUrl = "http://192.168.1.10:5001/api/expenses"; // Physical Android Device
+      //"http://10.0.2.2:5001/api/expenses"; // Android Emulator
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
@@ -70,6 +71,9 @@ class ExpenseRepository {
     if (response.statusCode == 200) {
       return Expense.fromJson(jsonDecode(response.body));
     } else {
+      print(
+        "❌ Update expense failed. Status: ${response.statusCode}, Body: ${response.body}",
+      );
       throw Exception("Failed to update expense");
     }
   }

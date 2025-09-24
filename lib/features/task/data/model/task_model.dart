@@ -1,6 +1,5 @@
 class Task {
   final String id;
-  final String farmId;
   final String title;
   final String type;
   final String status;
@@ -9,7 +8,6 @@ class Task {
 
   Task({
     required this.id,
-    required this.farmId,
     required this.title,
     required this.type,
     required this.status,
@@ -20,18 +18,18 @@ class Task {
   factory Task.fromJson(Map<String, dynamic> json) {
     return Task(
       id: json['_id'],
-      farmId: json['farm'],
-      title: json['title'],
-      type: json['type'],
-      status: json['status'],
-      assignedTo: json['assignedTo'],
+      title: json['title'] ?? "",
+      type: json['type'] ?? "",
+      status: json['status'] ?? "pending",
+      assignedTo: json['assignedTo'] is Map
+          ? json['assignedTo']['_id']
+          : json['assignedTo'],
       dueDate: json['dueDate'] != null ? DateTime.parse(json['dueDate']) : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      "farm": farmId,
       "title": title,
       "type": type,
       "status": status,

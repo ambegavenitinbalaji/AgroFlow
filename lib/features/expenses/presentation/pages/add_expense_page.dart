@@ -6,9 +6,7 @@ import '../../bloc/expense_event.dart';
 import '../../data/model/expense_model.dart';
 
 class AddExpensePage extends StatefulWidget {
-  final Expense? expense; // ✅ optional for editing
-
-  const AddExpensePage({Key? key, this.expense}) : super(key: key);
+  const AddExpensePage({Key? key}) : super(key: key);
 
   @override
   _AddExpensePageState createState() => _AddExpensePageState();
@@ -17,24 +15,10 @@ class AddExpensePage extends StatefulWidget {
 class _AddExpensePageState extends State<AddExpensePage> {
   final _formKey = GlobalKey<FormState>();
 
-  late TextEditingController _categoryController;
-  late TextEditingController _descriptionController;
-  late TextEditingController _amountController;
-  late DateTime _selectedDate;
-
-  @override
-  void initState() {
-    super.initState();
-
-    // ✅ Initialize controllers with pre-filled values if editing
-    _categoryController =
-        TextEditingController(text: widget.expense?.category ?? "");
-    _descriptionController =
-        TextEditingController(text: widget.expense?.description ?? "");
-    _amountController = TextEditingController(
-        text: widget.expense != null ? widget.expense!.amount.toString() : "");
-    _selectedDate = widget.expense?.date ?? DateTime.now();
-  }
+  final TextEditingController _categoryController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _amountController = TextEditingController();
+  DateTime _selectedDate = DateTime.now();
 
   @override
   void dispose() {
@@ -47,20 +31,20 @@ class _AddExpensePageState extends State<AddExpensePage> {
   void _submit() {
     if (_formKey.currentState!.validate()) {
       final newExpense = Expense(
-        id: widget.expense?.id ?? "", // keep id if editing
-        category: _categoryController.text,
-        description: _descriptionController.text,
+        id: "",
+        // ✅ backend generates ID
+        category: _categoryController.text.trim(),
+        description: _descriptionController.text.trim(),
         amount: double.tryParse(_amountController.text) ?? 0.0,
         date: _selectedDate,
       );
 
-      if (widget.expense == null) {
-        // ✅ Add new
-        context.read<ExpenseBloc>().add(AddExpense(newExpense));
-      } else {
-        // ✅ Update existing
-        context.read<ExpenseBloc>().add(UpdateExpense(newExpense.id, newExpense));
-      }
+      final bloc = context.read<ExpenseBloc>();
+      bloc.add(AddExpense(newExpense));
+
+      // 🔄 Immediately reload list
+      bloc.add(LoadExpenses());
+      //Navigator.pop(context); // Close after adding
     }
   }
 
@@ -71,7 +55,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-    if (picked != null && picked != _selectedDate) {
+    if (picked != null) {
       setState(() {
         _selectedDate = picked;
       });
@@ -80,11 +64,10 @@ class _AddExpensePageState extends State<AddExpensePage> {
 
   @override
   Widget build(BuildContext context) {
-    final isEditing = widget.expense != null;
-
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? "Edit Expense" : "Add Expense"),
+        backgroundColor: Colors.white,
+        title: const Text("Add Expense"),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -96,7 +79,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
                 controller: _categoryController,
                 decoration: const InputDecoration(labelText: "Category"),
                 validator: (value) =>
-                value!.isEmpty ? "Enter a category" : null,
+                    value!.isEmpty ? "Enter a category" : null,
               ),
               TextFormField(
                 controller: _descriptionController,
@@ -124,7 +107,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: _submit,
-                child: Text(isEditing ? "Update Expense" : "Save Expense"),
+                child: const Text("Save Expense"),
               ),
             ],
           ),

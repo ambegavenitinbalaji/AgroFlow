@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../model/crop_model.dart';
 
 class CropRepository {
-  final String baseUrl = "http://10.0.2.2:5001/api"; // Android emulator local
+  final String baseUrl = "http://192.168.1.10:5001/api"; // Physical Android Device
+      //"http://10.0.2.2:5001/api"; // Android emulator local
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();

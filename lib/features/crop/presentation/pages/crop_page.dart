@@ -21,8 +21,8 @@ class CropPage extends StatelessWidget {
           actions: [
             IconButton(
               icon: const Icon(Icons.add),
-              onPressed: () {
-                Navigator.push(
+              onPressed: () async {
+                final added = await Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (_) => BlocProvider.value(
@@ -31,6 +31,9 @@ class CropPage extends StatelessWidget {
                     ),
                   ),
                 );
+                if (added == true) {
+                  context.read<CropBloc>().add(LoadCrops());
+                }
               },
             ),
           ],

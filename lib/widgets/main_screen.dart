@@ -24,26 +24,6 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
-  String? _farmId;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _initFarmId();
-  }
-
-  Future<void> _initFarmId() async {
-    final decoded = await getDecodedToken();
-    if (decoded != null) {
-      setState(() {
-        _farmId = decoded['id']; // or another property if your farm ID is stored in user info
-        _loading = false;
-      });
-    } else {
-      setState(() => _loading = false);
-    }
-  }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -53,31 +33,21 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
     final List<Widget> _pages = [
       MultiBlocProvider(
         providers: [
           BlocProvider(
             create: (_) => CropBloc(CropRepository())..add(LoadCrops()),
           ),
-          // BlocProvider(
-          //   create: (_) => TaskBloc(TaskRepository())..add(LoadTasksEvent()),
-          // ),
-          // Add more BlocProviders if needed
         ],
         child: const DashboardScreen(),
       ),
-      _farmId != null ? CropPage() : const Center(child: Text("No farm found")),
+      CropPage(),
       TaskPage(),
       BlocProvider(
         create: (_) =>
-        ExpenseBloc(RepositoryProvider.of<ExpenseRepository>(context))
-          ..add(LoadExpenses()),
+            ExpenseBloc(RepositoryProvider.of<ExpenseRepository>(context))
+              ..add(LoadExpenses()),
         child: ExpensesScreen(),
       ),
       WeatherPage(),

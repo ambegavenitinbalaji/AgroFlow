@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:smart_farm_mgmt/features/expenses/presentation/pages/update_expense_page.dart';
 
 import '../../bloc/expense_bloc.dart';
 import '../../bloc/expense_event.dart';
@@ -29,7 +30,7 @@ class ExpenseItem extends StatelessWidget {
           backgroundColor: color,
           child: const Icon(Icons.money, color: Colors.white, size: 18),
         ),
-        title: Text("${exp.category} - ₹${exp.amount}"),
+        title: Text("${exp.category} - ₹${exp.amount}", style: TextStyle(fontSize: 14),),
         subtitle: Text(exp.description),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -43,7 +44,7 @@ class ExpenseItem extends StatelessWidget {
                     MaterialPageRoute(
                       builder: (_) => BlocProvider.value(
                         value: context.read<ExpenseBloc>(),
-                        child: AddExpensePage(expense: exp),
+                        child: UpdateExpensePage(expense: exp)
                       ),
                     ),
                   );

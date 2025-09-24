@@ -19,7 +19,7 @@ class AddCropPage extends StatelessWidget {
         child: CropForm(
           onSubmit: (crop) {
             context.read<CropBloc>().add(AddCropEvent(crop));
-            Navigator.of(context).pop(); // go back to CropPage
+            Navigator.of(context).pop(true); // go back to CropPage
           },
         ),
       ),

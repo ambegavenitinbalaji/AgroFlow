@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:smart_farm_mgmt/features/crop/presentation/pages/crop_page.dart';
+import 'package:smart_farm_mgmt/features/task/presentation/pages/task_page.dart';
 import '../../../../../features/auth/bloc/auth_bloc.dart';
 import '../../../../../features/auth/presentation/pages/login_page.dart';
 import '../../../../../features/crop/bloc/crop_bloc.dart';
 import '../../../expenses/bloc/expense_bloc.dart';
 import '../../../expenses/bloc/expense_state.dart';
+import '../../../task/bloc/task_bloc.dart';
 import '../widgets/custom_calendar.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -19,10 +22,7 @@ class DashboardScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.white,
         centerTitle: true,
-        title: Text(
-          "Smart Farm Dashboard",
-          style: TextStyle(fontSize: 18.sp),
-        ),
+        title: Text("Smart Farm Dashboard", style: TextStyle(fontSize: 18.sp)),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -32,11 +32,66 @@ class DashboardScreen extends StatelessWidget {
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (_) => LoginPage()),
-                    (route) => false,
+                (route) => false,
               );
             },
           ),
         ],
+      ),
+      // ✅ Drawer added here
+      drawer: Drawer(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            DrawerHeader(
+              decoration: const BoxDecoration(color: Colors.green),
+              child: Text(
+                "Smart Farm",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22.sp,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.dashboard),
+              title: const Text("Dashboard"),
+              onTap: () {
+                Navigator.pop(context); // close drawer
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.agriculture),
+              title: const Text("Crops"),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => CropPage()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.task),
+              title: const Text("Tasks"),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => TaskPage()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.attach_money),
+              title: const Text("Expenses"),
+              onTap: () {
+
+              },
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.settings),
+              title: const Text("Settings"),
+              onTap: () {
+                // Navigate to Settings Screen
+              },
+            ),
+          ],
+        ),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(8.w),
@@ -48,10 +103,7 @@ class DashboardScreen extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 8.h),
               child: Text(
                 "Overview",
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
               ),
             ),
 
@@ -95,11 +147,39 @@ class DashboardScreen extends StatelessWidget {
                     );
                   },
                 ),
-                DashboardCard(
-                  title: "Active Tasks",
-                  value: "5",
-                  svgAsset: "assets/icons/tasks.svg",
-                  color: Colors.blue,
+                BlocBuilder<TaskBloc, TaskState>(
+                  builder: (context, state) {
+                    if (state is TaskLoading) {
+                      return DashboardCard(
+                        title: "Active Tasks",
+                        value: "...",
+                        svgAsset: "assets/icons/tasks.svg",
+                        color: Colors.blue,
+                      );
+                    } else if (state is TaskLoaded) {
+                      // Filter active tasks (pending)
+                      final activeTasks = state.tasks.where((t) => t.status == "pending").toList();
+                      return DashboardCard(
+                        title: "Active Tasks",
+                        value: activeTasks.length.toString(),
+                        svgAsset: "assets/icons/tasks.svg",
+                        color: Colors.blue,
+                      );
+                    } else if (state is TaskError) {
+                      return DashboardCard(
+                        title: "Active Tasks",
+                        value: "Error",
+                        svgAsset: "assets/icons/tasks.svg",
+                        color: Colors.red,
+                      );
+                    }
+                    return DashboardCard(
+                      title: "Active Tasks",
+                      value: "0",
+                      svgAsset: "assets/icons/tasks.svg",
+                      color: Colors.blue,
+                    );
+                  },
                 ),
                 BlocBuilder<ExpenseBloc, ExpenseState>(
                   builder: (context, state) {
@@ -113,7 +193,7 @@ class DashboardScreen extends StatelessWidget {
                     } else if (state is ExpenseLoaded) {
                       final totalExpense = state.expenses.fold<double>(
                         0.0,
-                            (sum, expense) => sum + expense.amount,
+                        (sum, expense) => sum + expense.amount,
                       );
                       return DashboardCard(
                         title: "Total Expense",
@@ -153,10 +233,7 @@ class DashboardScreen extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
               child: Text(
                 "Calendar",
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
               ),
             ),
 
@@ -170,10 +247,7 @@ class DashboardScreen extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 8.w),
               child: Text(
                 "Quick Actions",
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
               ),
             ),
 
@@ -264,10 +338,7 @@ class DashboardCard extends StatelessWidget {
             SizedBox(height: 10.h),
             Text(
               value,
-              style: TextStyle(
-                fontSize: 22.sp,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -306,10 +377,7 @@ class _QuickActionButton extends StatelessWidget {
           icon: Icon(icon, size: 22.sp),
           label: Text(
             label,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
           ),
           onPressed: onPressed,
         ),

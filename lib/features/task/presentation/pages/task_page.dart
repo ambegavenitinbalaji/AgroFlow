@@ -16,8 +16,7 @@ class TaskPage extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
-            onPressed: () async {
-              // Show dialog/form to add new task
+            onPressed: () {
               final titleController = TextEditingController();
               showDialog(
                 context: context,
@@ -32,7 +31,6 @@ class TaskPage extends StatelessWidget {
                       onPressed: () {
                         final newTask = Task(
                           id: "",
-                          farmId: "123", // TODO: dynamically set farm
                           title: titleController.text,
                           type: "sowing",
                           status: "pending",
@@ -49,7 +47,18 @@ class TaskPage extends StatelessWidget {
           ),
         ],
       ),
-      body: BlocBuilder<TaskBloc, TaskState>(
+      body: BlocConsumer<TaskBloc, TaskState>(
+        listener: (context, state) {
+          if (state is TaskError) {
+            // Show a snackbar for errors
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Error: ${state.message}"),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        },
         builder: (context, state) {
           if (state is TaskLoading) {
             return const Center(child: CircularProgressIndicator());
@@ -65,19 +74,22 @@ class TaskPage extends StatelessWidget {
                   child: ListTile(
                     title: Text(task.title),
                     subtitle: Text("Status: ${task.status}"),
-                    trailing: PopupMenuButton(
-                      itemBuilder: (ctx) => [
+                    trailing: PopupMenuButton<String>(
+                      onSelected: (value) {
+                        if (value == 'edit') {
+                          // TODO: open edit dialog
+                        } else if (value == 'delete') {
+                          context.read<TaskBloc>().add(DeleteTaskEvent(task.id));
+                        }
+                      },
+                      itemBuilder: (ctx) => const [
                         PopupMenuItem(
-                          child: const Text("Edit"),
-                          onTap: () {
-                            // TODO: open edit dialog
-                          },
+                          value: 'edit',
+                          child: Text("Edit"),
                         ),
                         PopupMenuItem(
-                          child: const Text("Delete"),
-                          onTap: () {
-                            context.read<TaskBloc>().add(DeleteTaskEvent(task.id));
-                          },
+                          value: 'delete',
+                          child: Text("Delete"),
                         ),
                       ],
                     ),
@@ -85,9 +97,6 @@ class TaskPage extends StatelessWidget {
                 );
               },
             );
-          } else if (state is TaskError) {
-            print("Error: ${state.message}");
-            return Center(child: Text("Error: ${state.message}"));
           }
           return const Center(child: Text("Press + to add tasks"));
         },

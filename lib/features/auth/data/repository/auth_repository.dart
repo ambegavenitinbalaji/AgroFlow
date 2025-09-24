@@ -5,7 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../model/user_model.dart';
 
 class AuthRepository {
-  final String baseUrl = "http://10.0.2.2:5001/api/auth";
+  final String baseUrl =  "http://192.168.1.10:5001/api/auth"; // Physical Android Device
+      //"http://10.0.2.2:5001/api/auth";
 
   Future<User> signup(String name, String email, String password, String mobile) async {
     final response = await http.post(
